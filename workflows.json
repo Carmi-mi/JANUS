@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "shared_variables": {
+    "输出语言": {
+      "type": "select",
+      "options": ["简体中文", "English"],
+      "default": "简体中文"
+    },
+    "表达风格": {
+      "type": "select",
+      "options": ["简洁", "正式", "轻松"],
+      "default": "简洁"
+    }
+  },
+  "workflows": [
+    {
+      "name": "WRITING",
+      "directory": ".",
+      "templates": [
+        {
+          "id": "example-organize",
+          "name": "内容整理示例",
+          "content": "请用{{输出语言}}整理以下内容，表达风格：{{表达风格}}。\n整理要求：{{整理要求}}\n\n待整理内容：\n{{输入内容}}"
+        },
+        {
+          "id": "example-rewrite",
+          "name": "改写示例",
+          "content": "请用{{输出语言}}改写以下文字，表达风格：{{表达风格}}。\n保留原意，并满足：{{改写要求}}\n\n原文：\n{{原文}}"
+        }
+      ]
+    },
+    {
+      "name": "CODING",
+      "directory": ".",
+      "templates": [
+        {
+          "id": "example-coding",
+          "name": "代码任务示例",
+          "content": "任务：{{任务描述}}\n约束条件：{{约束条件}}\n请先理解现有实现，再完成修改，并用{{输出语言}}说明结果与验证情况。"
+        }
+      ]
+    }
+  ]
+}

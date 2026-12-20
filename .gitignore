@@ -1,0 +1,14 @@
+# Executables and archives are distributed through GitHub Releases.
+*.exe
+*.zip
+
+# Personal data and temporary request/response files.
+filling-presets.json
+position.txt
+*.bak
+*.tmp
+*.log
+request*.json
+response*.json
+.env
+.env.*
