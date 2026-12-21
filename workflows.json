@@ -9,13 +9,14 @@
     "表达风格": {
       "type": "select",
       "options": ["简洁", "正式", "轻松"],
-      "default": "简洁"
+      "default": "简洁",
+      "optional": true
     }
   },
   "workflows": [
     {
       "name": "WRITING",
-      "directory": ".",
+      "directory": "",
       "templates": [
         {
           "id": "example-organize",
@@ -31,7 +32,7 @@
     },
     {
       "name": "CODING",
-      "directory": ".",
+      "directory": "",
       "templates": [
         {
           "id": "example-coding",

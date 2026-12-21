@@ -17,7 +17,7 @@
 | `schema` | 查询可用操作和当前配置路径 |
 | `workflow.list` | 列出全部工作流 |
 | `workflow.get` | `workflow`：工作流名称 |
-| `workflow.upsert` | `workflow`：已有名称；`data`：需要修改的 `name`、`directory`；新增时两项必填 |
+| `workflow.upsert` | `workflow`：已有名称；`data`：需要修改的 `name`、`directory`；新增时 `name` 必填，`directory` 选填 |
 | `workflow.delete` | `workflow`：删除工作流和它的模板，不删除项目目录 |
 | `template.list` | `workflow` |
 | `template.get` | `workflow`、`template_id`：读取原始局部变量定义 |
@@ -31,6 +31,20 @@
 | `cleanup` | 保存清理后的配置；不会导入外部模板 |
 
 响应：`{"ok":true,"result":...,"revision":"..."}`；失败为 `{"ok":false,"error":"..."}`。
+
+`schema` 的 `optional_variables:true` 与 `workflow_directory_optional:true` 分别表示支持选填变量和选填工作目录。
+
+## 工作目录选填
+
+新增工作流时可以只提供名称：
+
+```json
+{"action":"workflow.upsert","data":{"name":"MYFLOW"}}
+```
+
+不填写工作目录不影响模板使用。修改已有工作流时，省略 `directory` 保留原值，提交 `"directory":""` 清空目录。目录仅作元数据，不要求项目已经存在，不会自动加入提示词正文。
+
+## 提示词管理
 
 先查询工作流和模板，使用实际返回的 ID 修改，保留已有 ID；新增模板可省略 ID，由接口生成。未提交的模板字段保留原值。
 
@@ -65,7 +79,28 @@
 
 任何模板使用 `{{输出语言}}` 即可继承该共享下拉。共享规则更新后重新打开填写页生效。共享规则与模板使用同一个 revision。
 
-`select` 选项为 1–200 个非空、不重复的字符串，默认值必须属于选项；未设默认值时需要选择后才能投递。`text` 为自由填写。内置 `date`、`time`、`clipboard` 不定义为共享变量。
+`select` 选项为 1–200 个非空、不重复的字符串，默认值必须属于选项；必选下拉未设默认值时需要选择后才能投递。`text` 为自由填写。内置 `date`、`time`、`clipboard` 不定义为共享变量。
+
+### 选填变量
+
+文本和下拉定义都可设置 `"optional":true`，省略时为 `false`。例如：
+
+```json
+{
+  "action":"variable.upsert",
+  "variable":"表达风格",
+  "if_revision":"最近一次查询返回的revision",
+  "definition":{"type":"select","options":["简洁","正式","轻松"],"optional":true}
+}
+```
+
+选填下拉在界面中额外显示“留空（不指定）”，其实际值为空字符串。不要把这个显示文字或空字符串加入业务 `options`。选填下拉可省略默认值；若设置默认值，它仍必须属于选项集合。
+
+选填规则可用于模板局部定义，也随同名共享变量继承；局部定义优先。预设中明确保存的空值会覆盖默认值。
+
+留空后，预览会省略仅包含空选填变量的独立行，以及由中英文逗号、分号分隔的独立字段。建议使用 `补充要求：{{补充要求}}` 这样的独立行。与其他已填变量混在同一字段时保留该字段，避免误删其他输入。用户输入自身的换行、标点和大括号会原样保留。
+
+### 分组下拉
 
 需要按上级筛选时，可显式设置一级依赖：
 
